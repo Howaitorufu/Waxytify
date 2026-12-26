@@ -1,0 +1,9 @@
+{
+  "versionName": "0.1.0",
+  "versionCode": 1,
+  "url": "https://github.com/Howaitorufu/Waxytify/releases/download/v0.1.0/WaxyTify.v0.1.0.apk",
+  "size": 20028241,
+  "sha256": "842fe4ded48e2b761b28036e9dc3269e7b5467d85d254cdf2000734ec62fedea",
+  "changelog": "Première version avec profils, groupes, horaires, exceptions, tuile et widget.",
+  "mandatory": false
+}
