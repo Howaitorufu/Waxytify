@@ -19,17 +19,21 @@ import kotlinx.coroutines.*
 import java.text.Collator
 import java.util.Locale
 
-@Composable fun Sheet(title:String,close:()->Unit,body:@Composable ColumnScope.(@Composable ()->Unit)->Unit){
- // This dialog owns a separate window. safeDrawing already includes bars, cutouts and IME.
+@Composable fun Sheet(
+ close:()->Unit, action:String, enabled:Boolean, submit:()->Unit,
+ body:@Composable ColumnScope.()->Unit
+){
+ // The dialog has its own window. Only the body scrolls, even with a short IME viewport.
  Dialog(close,DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
     Surface(Modifier.fillMaxSize()){
-        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()){
-            val compact=maxHeight<280.dp
-            val header:@Composable ()->Unit={Line(title){Action("Annuler",close)}}
-            Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=if(compact)4.dp else 16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                if(!compact)header()
-                body { if(compact)header() }
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=16.dp)){
+            Row(Modifier.fillMaxWidth().padding(vertical=4.dp),
+                horizontalArrangement=Arrangement.SpaceBetween,
+                verticalAlignment=Alignment.CenterVertically){
+                TextButton(onClick=close){Text("Annuler")}
+                Button(onClick=submit,enabled=enabled){Text(action)}
             }
+            body()
         }
     }
  }
@@ -58,14 +62,16 @@ import java.util.Locale
             deleting=false
         }
     },dismissButton={Action("Annuler"){deleting=false}})
-    else AlertDialog({draft=null},title={Text("Profil")},text={
-        OutlinedTextField(d.name,{draft=d.copy(name=it)},singleLine=true,label={Text("Nom")})
-    },confirmButton={TextButton({
+    else Sheet({draft=null},"Enregistrer",d.name.isNotBlank(),{
         app.change{cfg->cfg.copy(profiles=if(index<0)cfg.profiles+d else cfg.profiles.map{if(it.key==d.key)d else it})}
         draft=null
-    },enabled=d.name.isNotBlank()){Text("Enregistrer")}},dismissButton={
-        if(index>=0 && c.profiles.size>1)Action("Supprimer"){deleting=true}
-    })
+    }){
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+            Text("Profil",style=MaterialTheme.typography.titleLarge)
+            OutlinedTextField(d.name,{draft=d.copy(name=it)},Modifier.fillMaxWidth(),singleLine=true,label={Text("Nom")})
+            if(index>=0 && c.profiles.size>1)Action("Supprimer"){deleting=true}
+        }
+    }
  }
 }
 @Composable fun Editor(original:Group,exists:Boolean,close:()->Unit,save:(Group?)->Unit){
@@ -73,9 +79,9 @@ import java.util.Locale
  var select by remember{mutableStateOf(false)}
  var confirm by remember{mutableStateOf(false)}
  val ctx=LocalContext.current
- Sheet(if(exists)"Modifier le groupe" else "Nouveau groupe",close){scrollHeader->
+ Sheet(close,"Enregistrer",g.valid(),{save(g)}){
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
-        scrollHeader()
+        Text(if(exists)"Modifier le groupe" else "Nouveau groupe",style=MaterialTheme.typography.titleLarge)
         OutlinedTextField(g.name,{g=g.copy(name=it)},Modifier.fillMaxWidth(),label={Text("Nom du groupe")},singleLine=true)
         Row(Modifier.horizontalScroll(rememberScrollState())){
             listOf("◈","🎮","💬","🛍","💼","🌙","🔕","🏠").forEach{symbol->
@@ -107,7 +113,6 @@ import java.util.Locale
         }
         if(exists)Action("Supprimer le groupe"){confirm=true}
     }
-    Button({save(g)},Modifier.fillMaxWidth(),enabled=g.valid()){Text("Enregistrer")}
  }
  if(confirm)AlertDialog({confirm=false},title={Text("Supprimer ce groupe ?")},confirmButton={Action("Supprimer"){save(null)}},dismissButton={Action("Annuler"){confirm=false}})
  if(select)Picker(g.apps,{select=false}){g=g.copy(apps=it);select=false}
@@ -126,10 +131,10 @@ data class Entry(val pkg:String,val label:String,val info:ApplicationInfo?)
             .sortedWith{a,b->sort.compare(a.label,b.label)}
     }
  }
- Sheet("Applications",close){scrollHeader->
+ Sheet(close,"Valider (${selected.size})",true,{save(selected)}){
     LazyColumn(Modifier.weight(1f)){
         item {
-            scrollHeader()
+            Text("Applications",style=MaterialTheme.typography.titleLarge)
             OutlinedTextField(query,{query=it},Modifier.fillMaxWidth(),label={Text("Rechercher par nom ou identifiant")},singleLine=true)
             Row(Modifier.horizontalScroll(rememberScrollState())){
                 listOf("Toutes","Sélection","Utilisateur","Système").forEachIndexed{i,s->FilterChip(filter==i,{filter=i},{Text(s)})}
@@ -153,6 +158,5 @@ data class Entry(val pkg:String,val label:String,val info:ApplicationInfo?)
             }
         }
     }
-    Button({save(selected)},Modifier.fillMaxWidth()){Text("Valider (${selected.size})")}
  }
 }

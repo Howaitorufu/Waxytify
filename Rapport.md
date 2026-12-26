@@ -1,3 +1,11 @@
+# WaxyTify 0.1.2 · Validation locale
+
+VersionCode 3. Dans le Dialog plein écran des groupes, les actions occupent une rangée fixe protégée par safeDrawing. Seul le contenu défile, même sous 280 dp de hauteur disponible. Les profils et le sélecteur commun aux groupes et exceptions utilisent la même disposition. Les dialogues système de sélection horaire restent inchangés.
+
+Compilation locale signée et 11 tests JVM réussis. Signature, package, taille, empreinte et alignement vérifiés. Mise à niveau de la 0.1.1 sur BlueStacks API 28. Contrôle visuel en portrait 720 × 1560 avec clavier ouvert pour la création et la modification des groupes, les profils et le sélecteur. Création du groupe Essai avec une application et planning de 22 h à 7 h. Test qa/check-header.ps1 avec -Keyboard avant et après défilement. Les actions restent en haut.
+
+Navigation gestuelle non validée. Les émulateurs API 36 et 29 ne démarrent pas en mode logiciel sur ce poste. Contrôle sur One UI encore nécessaire. Aucune publication.
+
 # WaxyTify 0.1.1 · Validation locale du 26 décembre 2026
 
 Package fr.waxy.waxytify, code 2, 20 032 245 octets. SHA-256 ed51702925ef6b28b81f38bd0441504709288fb6480cca7377e40fb05b729012. Signature APK v2 RSA 4096 identique à la v0.1.0, alignement vérifié. Publication en attente d’accord.
