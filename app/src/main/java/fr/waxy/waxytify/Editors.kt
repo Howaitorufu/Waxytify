@@ -19,12 +19,17 @@ import kotlinx.coroutines.*
 import java.text.Collator
 import java.util.Locale
 
-@Composable fun Sheet(title:String,close:()->Unit,body:@Composable ColumnScope.()->Unit){
- Dialog(close,DialogProperties(usePlatformDefaultWidth=false)){
+@Composable fun Sheet(title:String,close:()->Unit,body:@Composable ColumnScope.(@Composable ()->Unit)->Unit){
+ // This dialog owns a separate window. safeDrawing already includes bars, cutouts and IME.
+ Dialog(close,DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
     Surface(Modifier.fillMaxSize()){
-        Column(Modifier.safeDrawingPadding().imePadding().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Line(title){Action("Annuler",close)}
-            body()
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()){
+            val compact=maxHeight<280.dp
+            val header:@Composable ()->Unit={Line(title){Action("Annuler",close)}}
+            Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=if(compact)4.dp else 16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                if(!compact)header()
+                body { if(compact)header() }
+            }
         }
     }
  }
@@ -68,8 +73,9 @@ import java.util.Locale
  var select by remember{mutableStateOf(false)}
  var confirm by remember{mutableStateOf(false)}
  val ctx=LocalContext.current
- Sheet(if(exists)"Modifier le groupe" else "Nouveau groupe",close){
+ Sheet(if(exists)"Modifier le groupe" else "Nouveau groupe",close){scrollHeader->
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        scrollHeader()
         OutlinedTextField(g.name,{g=g.copy(name=it)},Modifier.fillMaxWidth(),label={Text("Nom du groupe")},singleLine=true)
         Row(Modifier.horizontalScroll(rememberScrollState())){
             listOf("◈","🎮","💬","🛍","💼","🌙","🔕","🏠").forEach{symbol->
@@ -120,13 +126,16 @@ data class Entry(val pkg:String,val label:String,val info:ApplicationInfo?)
             .sortedWith{a,b->sort.compare(a.label,b.label)}
     }
  }
- Sheet("Applications",close){
-    OutlinedTextField(query,{query=it},Modifier.fillMaxWidth(),label={Text("Rechercher par nom ou identifiant")},singleLine=true)
-    Row(Modifier.horizontalScroll(rememberScrollState())){
-        listOf("Toutes","Sélection","Utilisateur","Système").forEachIndexed{i,s->FilterChip(filter==i,{filter=i},{Text(s)})}
-    }
-    if(entries==null)LinearProgressIndicator()
+ Sheet("Applications",close){scrollHeader->
     LazyColumn(Modifier.weight(1f)){
+        item {
+            scrollHeader()
+            OutlinedTextField(query,{query=it},Modifier.fillMaxWidth(),label={Text("Rechercher par nom ou identifiant")},singleLine=true)
+            Row(Modifier.horizontalScroll(rememberScrollState())){
+                listOf("Toutes","Sélection","Utilisateur","Système").forEachIndexed{i,s->FilterChip(filter==i,{filter=i},{Text(s)})}
+            }
+            if(entries==null)LinearProgressIndicator()
+        }
         items(entries.orEmpty().filter{
             val sys=(it.info?.flags?:0) and 129!=0
             (it.label.contains(query,true)||it.pkg.contains(query,true)) && when(filter){1->it.pkg in selected;2->!sys;3->sys;else->true}

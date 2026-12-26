@@ -1,3 +1,17 @@
+# WaxyTify 0.1.1 · Validation locale du 26 décembre 2026
+
+Package fr.waxy.waxytify, code 2, 20 032 245 octets. SHA-256 ed51702925ef6b28b81f38bd0441504709288fb6480cca7377e40fb05b729012. Signature APK v2 RSA 4096 identique à la v0.1.0, alignement vérifié. Publication en attente d’accord.
+
+Le formulaire défilait déjà. Sheet ouvre une fenêtre distincte qui gardait le réglage système par défaut tout en appliquant les marges Compose. Le mode bord à bord de Main ne configure pas cette fenêtre. Le correctif désactive l’ajustement automatique de cette fenêtre et utilise safeDrawing une seule fois pour les barres, les découpes et le clavier. La cause précise sur One UI reste à confirmer. Aucun Scaffold dans ce parcours. Les actions restent hors du contenu défilant. En faible hauteur, le titre défile aussi. La recherche et les filtres défilent avec les applications. Revue des dialogues Material de profil, de suppression et de mise à jour, du sélecteur horaire Android et du panneau compact.
+
+Les 11 tests JVM passent, dont les horaires à minuit, les exceptions, la pause, les groupes simultanés et la persistance. Compilation locale release et lintVital réussis.
+
+Sur BlueStacks API 28, installation de la v0.1.0 puis remplacement par la v0.1.1 signée. Le groupe Avant a conservé son application et son mode. Création du groupe Apres, sélection d’une application, modification en ApresTest, enregistrement clavier ouvert. Deux groupes forcés actifs dans la tuile, activation et pause, ajout d’une exception et contrôle après relance. Accès aux notifications non accordé pour cet essai.
+
+Contrôle des limites du bouton via qa/check-footer.ps1 -Serial SERIAL avec -Keyboard si le clavier est visible. Éditeur en 1920×1080 et 1080×1920 avec et sans clavier, puis 1280×800 avec clavier. Sélecteur en paysage avec et sans clavier. Aucune intersection mesurée avec le clavier. La barre inférieure était absente sur cet émulateur.
+
+À vérifier sur One UI en navigation gestuelle puis à trois boutons, dans les deux orientations, avec et sans clavier. Créer et modifier un groupe, faire défiler les horaires, choisir plusieurs applications, valider, renommer un profil et contrôler les actions du bas. Vérifier le widget et le filtrage réel. Après publication, tester depuis la v0.1.0 la détection, le téléchargement et la mise à niveau intégrée avec conservation des réglages.
+
 # WaxyTify 0.1.0 · Rapport local du 26 décembre 2026
 
 APK installable fr.waxy.waxytify, code 1, 20 028 241 octets. SHA-256 842fe4ded48e2b761b28036e9dc3269e7b5467d85d254cdf2000734ec62fedea. Signature APK v2 RSA 4096 vérifiée. Le dossier Releases/v0.1.0 contient la distribution locale. Aucun envoi GitHub.

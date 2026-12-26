@@ -21,6 +21,8 @@ Hors du poste initial, remplir le cache Gradle en retirant --offline. Sans clé,
 
 ## Préparer une version
 
+Chaque version conserve son propre dossier Releases/vX.Y.Z. Placer les fichiers suivis du commit dans le sous-dossier Source, directement consultable, sans compression. Garder à côté l’APK, latest.json, le rapport, les résultats de tests, le commit et les empreintes. Ne jamais copier private, les caches ou le dossier .git. Conserver les dossiers précédents.
+
 1. Incrémenter versionCode et versionName dans app/build.gradle puis compiler et tester. Les données restent dans le même DataStore. Tester la lecture des configurations précédentes à chaque changement de schéma.
 2. Copier app/build/outputs/apk/release/app-release.apk vers un nouveau dossier Releases/vX.Y.Z sous le nom WaxyTify.vX.Y.Z.apk. Ne jamais écraser une version déjà approuvée.
 3. Générer le manifeste en adaptant les paramètres. Pour la première version, la commande est `python tools/stable.py generate Releases/v0.1.0/WaxyTify.v0.1.0.apk 0.1.0 1 "Première version avec profils, groupes, horaires, exceptions, tuile et widget."`. Le champ mandatory vaut false par défaut. Si true, l'application ne propose pas d'ignorer cette version. L'utilisateur garde le contrôle de l'installation.
