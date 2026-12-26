@@ -8,7 +8,7 @@ public class Notify extends Activity {
   m.createNotificationChannel(new NotificationChannel("test","Essai",3));
   String category=getIntent().getStringExtra("cat");
   m.notify(getIntent().getIntExtra("id",1),new Notification.Builder(this,"test")
-     .setCategory(category).setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Test WaxyTify").build());
+     .setOngoing(getIntent().getBooleanExtra("ongoing",false)).setCategory(category).setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Test WaxyTify").build());
   finish();
  }
 }

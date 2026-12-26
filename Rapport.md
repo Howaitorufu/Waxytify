@@ -1,3 +1,25 @@
+# WaxyTify 0.1.3 · Diagnostic du filtrage
+
+Code 4. Le bouton Don ouvre Ko-fi dans le navigateur externe. Vérification visuelle de l’en-tête à 320 et 360 dp sur BlueStacks.
+
+Une demande correspond au retour sans exception de cancelNotification. Une confirmation exige un rappel onNotificationRemoved avec REASON_LISTENER_CANCEL, la même clé et le même postTime sous 30 secondes. Un geste utilisateur ou un retrait par l’application source ne confirme rien. Android ne précise pas quel écouteur a annulé la notification. Les compteurs sont globaux. Les demandes historiques, déconnexions, remplacements et rappels tardifs peuvent laisser un écart. Une nouvelle publication reste possible après un retrait.
+
+Dans Réglages, la dernière décision concerne une application ciblée par un groupe actif, hors exception. Elle reste en mémoire et peut être remplacée. Aucun texte de message ne figure dans ce diagnostic. Une absence de changement ne prouve pas qu’un appel a été bloqué.
+
+Le service intervient après publication. Une bannière ou une sonnerie peut déjà avoir eu lieu. Une activité lancée en plein écran peut rester visible après le retrait. Le service ne raccroche pas un appel et ne ferme pas une interface de l’application source. Les notifications antérieures à l’activation restent en place, sauf nouvelle publication ou modification. Les résumés sont protégés pour éviter les retraits indirects.
+
+Le téléphone par défaut et les applications système sont exclus. Les catégories call, missed_call et alarm, les modèles CallStyle, les intentions plein écran, les notifications non effaçables, persistantes, insistantes ou de service au premier plan et les catégories essentielles restent protégés. La catégorie call peut désigner la téléphonie ou la VoIP. Un message ordinaire effaçable d’une application VoIP suit les règles du groupe. Les métadonnées de Snapchat sur le S26 Ultra restent inconnues.
+
+### Validation locale
+
+15 tests JVM réussis. BlueStacks Android 9 déverrouillé, sonde Alpha du groupe forcé actif. Le premier essai a montré la disparition de plusieurs notifications après création du résumé automatique. Après protection des résumés, les messages 52 et 56 ont disparu de la liste active. Les compteurs ont progressé chacun de deux. Le message 51 antérieur à l’activation, la simulation call 53, alarm 54 et le message persistant 55 sont restés présents. Aucun appel ni réveil réel dans cet essai.
+
+### Vérification restante sur le Galaxy
+
+Avec la version de diagnostic, vérifier le service connecté, le groupe actif et les exceptions. Relever les deux compteurs avant chaque essai. Envoyer séparément un message Snapchat puis un appel vidéo, d’abord appareil déverrouillé puis verrouillé. Noter l’heure, le son, la bannière ou le plein écran, la présence dans le volet après 30 secondes, la dernière décision et les variations des compteurs. Refaire avec une notification présente avant activation, puis contrôler un appel téléphonique et une alarme de test.
+
+Références Android [NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService), [CallStyle](https://developer.android.com/develop/ui/compose/notifications/call-style) et [alertes plein écran](https://developer.android.com/develop/ui/compose/notifications/create-notification).
+
 # WaxyTify 0.1.2 · Validation locale
 
 VersionCode 3. Dans le Dialog plein écran des groupes, les actions occupent une rangée fixe protégée par safeDrawing. Seul le contenu défile, même sous 280 dp de hauteur disponible. Les profils et le sélecteur commun aux groupes et exceptions utilisent la même disposition. Les dialogues système de sélection horaire restent inchangés.

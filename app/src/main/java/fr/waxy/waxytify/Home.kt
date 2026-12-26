@@ -3,6 +3,7 @@ package fr.waxy.waxytify
 import android.app.*
 import android.content.*
 import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.*
 import android.provider.Settings
 import android.service.quicksettings.TileService
@@ -62,6 +63,27 @@ open class Main:ComponentActivity(){
 fun Main.open(i:Intent){
  runCatching{startActivity(i)}.onFailure{Toast.makeText(this,"Option indisponible",Toast.LENGTH_SHORT).show()}
 }
+@OptIn(ExperimentalLayoutApi::class)
+@Composable private fun Main.HomeHeader(settings:()->Unit){
+ // Keep each pair together if large accessibility fonts require a second line.
+ BoxWithConstraints(Modifier.fillMaxWidth()){
+    val narrow=maxWidth<324.dp
+    FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+        Row(Modifier.heightIn(min=48.dp),verticalAlignment=Alignment.CenterVertically){
+            Image(androidx.compose.ui.res.painterResource(R.drawable.logo),null,Modifier.size(if(narrow)32.dp else 38.dp))
+            Text("WaxyTify",Modifier.padding(start=if(narrow)6.dp else 10.dp),
+                style=if(narrow)MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                fontWeight=FontWeight.Bold)
+        }
+        Row(verticalAlignment=Alignment.CenterVertically){
+            TextButton(onClick={
+                open(Intent(Intent.ACTION_VIEW,Uri.parse("https://ko-fi.com/waxy360")).addCategory(Intent.CATEGORY_BROWSABLE))
+            }){Text("☕ Don")}
+            Action("Réglages",settings)
+        }
+    }
+ }
+}
 @Composable fun Main.Home(c:Config,small:Boolean){
  var page by remember{mutableStateOf(if(intent.action==TileService.ACTION_QS_TILE_PREFERENCES)"Réglages" else "")}
  var edit by remember{mutableStateOf<Group?>(null)}
@@ -80,10 +102,11 @@ fun Main.open(i:Intent){
  val p=c.current
  if(page!="")BackHandler{page=""}
  Column(Modifier.then(if(small)Modifier else Modifier.safeDrawingPadding()).padding(horizontal=18.dp)){
-  Row(verticalAlignment=Alignment.CenterVertically){
+  if(page=="" && !small)HomeHeader{page="Réglages"}
+  else Row(verticalAlignment=Alignment.CenterVertically){
     if(page!="")Action("‹ Retour"){page=""} else Image(androidx.compose.ui.res.painterResource(R.drawable.logo),null,Modifier.size(38.dp))
     Text(page.ifEmpty{"WaxyTify"},Modifier.weight(1f).padding(10.dp),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-    if(page=="")Action(if(small)"Fermer" else "Réglages"){if(small)finish() else page="Réglages"}
+    if(page=="")Action("Fermer"){finish()}
   }
   Column(Modifier.weight(1f,fill=!small).verticalScroll(rememberScrollState()).padding(vertical=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
     when(page){
@@ -106,7 +129,11 @@ fun Main.open(i:Intent){
         }
         Block{
             Text("Confidentialité",fontWeight=FontWeight.Bold)
-            Text("Seul le nombre de demandes de retrait est conservé. Android peut émettre un son ou afficher une bannière avant le retrait. Les applications système sont protégées.")
+            val last by app.lastDecision.collectAsState()
+            if(last.isNotEmpty())Text("Dernière décision pour un groupe actif · $last")
+            Text("Seuls les compteurs de retrait sont conservés sur disque. La dernière décision reste en mémoire, sans contenu de message.")
+            Text("Android peut afficher ou faire sonner une notification avant son retrait. Les appels signalés comme tels, y compris VoIP, les alarmes, les alertes plein écran, les applications système et les notifications persistantes sont protégés.")
+            Text("Les notifications déjà présentes restent en place. Une confirmation correspond à un retrait signalé par Android après une demande. Les anciennes demandes ne sont pas vérifiables.")
             Text("Sur One UI, si le service se déconnecte, vérifiez les limites d’utilisation en arrière-plan et les applications en veille profonde.")
         }
         Block{UpdateSettings(c)}
@@ -125,7 +152,7 @@ fun Main.open(i:Intent){
                         DropdownMenuItem({Text(a.name)},{app.change{it.copy(index=i)};menu=false})
                     }}
                 }
-                if(!small)Text(if(c.count==1L)"1 retrait demandé" else "${c.count} retraits demandés",style=MaterialTheme.typography.labelMedium)
+                if(!small)Text("Demandes de retrait · ${c.count}    Retraits confirmés · ${c.confirmed}",style=MaterialTheme.typography.labelMedium)
             }
         }
         if(!small)Row{Action("Profils"){page="Profils"};Action("Exceptions (${c.allow.size})"){page="Exceptions"}}

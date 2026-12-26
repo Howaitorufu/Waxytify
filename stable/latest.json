@@ -1,9 +1,9 @@
 {
-  "versionName": "0.1.2",
-  "versionCode": 3,
-  "url": "https://github.com/Howaitorufu/Waxytify/releases/download/v0.1.2/WaxyTify.v0.1.2.apk",
-  "size": 20027409,
-  "sha256": "ae5ddc032d5135026c7c32bbd79f94bce6bbcb32c2a3784dc9527c6f15499ffb",
-  "changelog": "Annuler et Enregistrer restent en haut des formulaires. La sélection des applications se valide aussi en haut.",
+  "versionName": "0.1.3",
+  "versionCode": 4,
+  "url": "https://github.com/Howaitorufu/Waxytify/releases/download/v0.1.3/WaxyTify.v0.1.3.apk",
+  "size": 20041945,
+  "sha256": "41bcf440b0591431df77408cd2c9f2667e02a97159a756d4b1393411f67eab00",
+  "changelog": "Compteurs distincts pour les retraits demandés et confirmés, dernière décision dans Réglages, protection des résumés de notifications et bouton Don. Les appels signalés comme tels, y compris VoIP, restent protégés.",
   "mandatory": false
 }

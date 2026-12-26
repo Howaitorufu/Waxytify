@@ -4,6 +4,7 @@ import android.app.*
 import android.appwidget.*
 import android.content.*
 import android.os.Build
+import android.os.SystemClock.elapsedRealtime
 import android.service.notification.*
 import android.service.quicksettings.*
 import android.widget.RemoteViews
@@ -33,6 +34,7 @@ fun Context.access()=runCatching { getSystemService(NotificationManager::class.j
 class Waxy:Application(){
  val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
  val state=MutableStateFlow<Config?>(null)
+ val lastDecision=MutableStateFlow("")
  val online=MutableStateFlow(false)
  val failed=MutableStateFlow(false)
  private val key=stringPreferencesKey("config")
@@ -68,24 +70,58 @@ fun essential(category:String?,flags:Int,system:Boolean)=system ||
  category in setOf("call","missed_call","alarm","emergency","sys","service","transport","navigation","reminder","safety","stopwatch") ||
  flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_NO_CLEAR or Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_INSISTENT)!=0
 
+internal fun protection(category:String?,flags:Int,clearable:Boolean,callStyle:Boolean,fullScreen:Boolean):String?=when{
+ // Dismissing a summary can also dismiss protected children or older messages.
+ flags and Notification.FLAG_GROUP_SUMMARY!=0 -> "Résumé de groupe protégé"
+ category=="alarm" -> "Alarme protégée"
+ callStyle || category=="call" || category=="missed_call" -> "Appel protégé, VoIP comprise"
+ fullScreen -> "Alerte plein écran protégée"
+ !clearable || flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_NO_CLEAR or Notification.FLAG_FOREGROUND_SERVICE)!=0 -> "Notification persistante protégée"
+ essential(category,flags,false) -> "Alerte essentielle protégée"
+ else -> null
+}
+
 class Filter:NotificationListenerService(){
+ private val pending=RemovalTracker()
+ private val handler=android.os.Handler(android.os.Looper.getMainLooper())
+ private val expire=Runnable{pending.expire(elapsedRealtime())}
+ private fun disconnect(){
+    pending.clear()
+    handler.removeCallbacks(expire)
+    app.online.value=false
+ }
  override fun onListenerConnected(){app.online.value=true}
- override fun onListenerDisconnected(){app.online.value=false}
- override fun onDestroy(){app.online.value=false;super.onDestroy()}
+ override fun onListenerDisconnected(){disconnect()}
+ override fun onDestroy(){disconnect();super.onDestroy()}
+ override fun onNotificationRemoved(s:StatusBarNotification,rankingMap:RankingMap,reason:Int){
+    if(pending.removed(s.key,s.postTime,reason==REASON_LISTENER_CANCEL,elapsedRealtime())){
+        app.change{it.copy(confirmed=it.confirmed+1)}
+    }
+ }
  override fun onNotificationPosted(s:StatusBarNotification){
+    pending.replaced(s.key)
     val c=app.state.value?:return
-    if(!c.enabled || !app.online.value || !access())return
-    runCatching {
-        val pkg=s.packageName
-        if(pkg==packageName || pkg==getSystemService(android.telecom.TelecomManager::class.java).defaultDialerPackage)return
+    val pkg=s.packageName
+    if(pkg==packageName || !c.blocks(pkg,LocalDateTime.now(),app.online.value,false) || !access())return
+    fun report(reason:String){app.lastDecision.value="$pkg · $reason"}
+    try {
+        if(pkg==getSystemService(android.telecom.TelecomManager::class.java).defaultDialerPackage)return report("Téléphone protégé")
         val n=s.notification
-        if(n.extras?.getString(Notification.EXTRA_TEMPLATE)?.endsWith("CallStyle")==true)return
-        if(!s.isClearable || !c.blocks(pkg,LocalDateTime.now(),true,essential(n.category,n.flags,false)))return
+        protection(n.category,n.flags,s.isClearable,
+            n.extras?.getString(Notification.EXTRA_TEMPLATE)?.endsWith("CallStyle")==true,
+            n.fullScreenIntent!=null)?.let{return report(it)}
         val info=packageManager.getApplicationInfo(pkg,0)
-        if(info.uid!=s.uid || info.flags and (android.content.pm.ApplicationInfo.FLAG_SYSTEM or android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)!=0 || n.fullScreenIntent!=null)return
+        if(info.uid!=s.uid)return report("Identité non vérifiée")
+        if(info.flags and (android.content.pm.ApplicationInfo.FLAG_SYSTEM or android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)!=0)return report("Application système protégée")
         cancelNotification(s.key)
+        pending.requested(s.key,s.postTime,elapsedRealtime())
+        handler.postDelayed(expire,30000L)
         app.change{it.copy(count=it.count+1)}
-    }.onFailure { if(it !is android.content.pm.PackageManager.NameNotFoundException) app.online.value=false }
+        report("Retrait demandé")
+    }catch(e:Exception){
+        report("Traitement impossible")
+        if(!access())disconnect()
+    }
  }
 }
 fun Context.panel()=PendingIntent.getActivity(this,7,Intent(this,Panel::class.java)
